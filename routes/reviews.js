@@ -1,8 +1,9 @@
-import express from 'express'
-import { createReview } from '../controllers/reviewController.js'
-import { verifyUser } from '../utilis/verifyToken.js'
+import express from "express"
+import { authenticate } from "../middleware/auth.js"
+import { createReview } from "../controllers/reviewController.js"
 
-const router=express.Router()
+const router = express.Router()
 
-router.post('/:tourId',verifyUser,createReview )
+router.post("/:tourId", authenticate, createReview)
+
 export default router

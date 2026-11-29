@@ -1,100 +1,34 @@
-import User from '../models/User.js'
-export const createUser=async(req,res)=>{
-const newUser =new User(req.body);
-try{
-    const savedUser=await newUser.save();
-    res
-    .status(200)
-    .json({
-        success:true,
-        message:"Sucessfully created",
-        data:savedUser,
-    });
+import User from "../models/User.js"
+import { HttpError, asyncHandler, assertId, ok, pick } from "../utils/http.js"
+import { hashPassword } from "./authController.js"
 
-} catch(err){
-    res
-    .status(500)
-    .json({success:false,message:"Failed to create.Try again"});
-}
+const EDITABLE = ["username", "email", "photo"]
 
-}
+export const updateUser = asyncHandler(async (req, res) => {
+  assertId(req.params.id)
+  const changes = pick(req.body, EDITABLE)
+  if (req.body.password) {
+    if (req.body.password.length < 8) throw new HttpError(400, "Password must be at least 8 characters")
+    changes.password = await hashPassword(req.body.password)
+  }
+  const user = await User.findByIdAndUpdate(req.params.id, { $set: changes }, { new: true, runValidators: true }).select("-password")
+  if (!user) throw new HttpError(404, "User not found")
+  ok(res, "Profile updated", user)
+})
 
-export const updateUser=async(req,res)=>{
+export const deleteUser = asyncHandler(async (req, res) => {
+  assertId(req.params.id)
+  if (!(await User.findByIdAndDelete(req.params.id))) throw new HttpError(404, "User not found")
+  ok(res, "Account deleted")
+})
 
-    const id= req.params.id;
+export const getSingleUser = asyncHandler(async (req, res) => {
+  assertId(req.params.id)
+  const user = await User.findById(req.params.id).select("-password")
+  if (!user) throw new HttpError(404, "User not found")
+  ok(res, "User found", user)
+})
 
-    try{
-        const updatedUser=await User.findByIdAndUpdate(id,{$set:req.body,},{new:true});
-        
-        res.status(200).json({
-        success:true,
-        message:"Sucessfully updated",
-        data:updatedUser,
-    });
-
-    }catch(err){
-        res.status(500).json(
-            {success:false,
-                message:"Failed to update."});
-
-    }
-};
-
-export const deleteUser=async(req,res)=>{
-
-    const id= req.params.id;
-
-    try{
-        await User.findByIdAndDelete(id);
-        
-        res.status(200).json({
-        success:true,
-        message:"Sucessfully deleted",
-       
-    });
-
-    }catch(err){
-        res.status(500).json(
-            {success:false,
-                message:"Failed to delete."});
-
-    }
-};
-export const getSingleUser=async(req,res)=>{
-
-    const id= req.params.id;
-
-    try{
-        const user=await User.findById(id);
-        
-        res.status(200).json({
-        success:true,
-        message:"Sucessfully found",
-        data:user,
-       
-    });
-
-    }catch(err){
-        res.status(404).json(
-            {success:false,
-                message:"not found"});
-
-    }
-};
-export const getAllUser=async(req,res)=>{
-
-    
-    
-
-    try{
-        const users=await User.find({})
-
-        res.status(200).json({sucess:true, message:"Sucessful",data:users});
-
-    }catch(err){
-        res.status(404).json(
-            {success:false,
-                message:"not found"});
-        
-    }
-};
+export const getAllUser = asyncHandler(async (req, res) => {
+  ok(res, "Users found", await User.find().select("-password"))
+})

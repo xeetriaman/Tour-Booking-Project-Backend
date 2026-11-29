@@ -1,11 +1,11 @@
-import express from 'express'
+import express from "express"
+import { authenticate, requireAdmin } from "../middleware/auth.js"
+import { createBooking, getAllBooking, getBooking } from "../controllers/bookingController.js"
 
-import { verifyAdmin, verifyUser } from '../utilis/verifyToken.js'
-import { createBooking, getAllBooking, getBooking } from '../controllers/bookingController.js'
+const router = express.Router()
 
-const router=express.Router()
+router.post("/", authenticate, createBooking)
+router.get("/", requireAdmin, getAllBooking)
+router.get("/:id", authenticate, getBooking)
 
-router.post('/',verifyUser,createBooking )
-router.get('/:id',verifyUser,getBooking )
-router.get('/',verifyAdmin,getAllBooking )
 export default router

@@ -12,7 +12,7 @@ REST API for the tour booking app: Node.js, Express, MongoDB (Mongoose), JWT aut
 
 ## Rules
 
-- Layers stay separate: `routes/` wire URLs to `controllers/`, data shapes live in `models/`, auth in `utils/`, seed data in `seed/`.
+- Layers stay separate: `routes/` wire URLs to `controllers/`, data shapes live in `models/`, auth in `middleware/`, shared helpers in `utils/`, seed data in `seed/`.
 - Robust by default: validate every request body and id at the route, check the user's role and ownership on every protected route, return clear status codes, and send errors through one error handler that never leaks stack traces or internals.
 - Never return password hashes or tokens in responses. Config comes from environment variables (`.env.example` lists them); never commit secrets.
 - Senior-level, simple code: async/await, small functions, clear names, no dead code, no new dependency without a reason.

@@ -1,14 +1,12 @@
-import express from "express";
-import { deleteUser, getAllUser, getSingleUser, updateUser } from "../controllers/userController.js";
-import { verifyUser } from "../utilis/verifyToken.js";
+import express from "express"
+import { requireAdmin, requireSelfOrAdmin } from "../middleware/auth.js"
+import { deleteUser, getAllUser, getSingleUser, updateUser } from "../controllers/userController.js"
 
-const router =express.Router();
+const router = express.Router()
 
+router.get("/", requireAdmin, getAllUser)
+router.get("/:id", requireSelfOrAdmin, getSingleUser)
+router.put("/:id", requireSelfOrAdmin, updateUser)
+router.delete("/:id", requireSelfOrAdmin, deleteUser)
 
-
-router.put("/:id",verifyUser,updateUser);
-router.delete("/:id",verifyUser,deleteUser);
-router.get("/:id",verifyUser,getSingleUser);
-router.get("/",verifyUser,getAllUser);
-
-export default router;
+export default router
